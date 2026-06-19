@@ -21,24 +21,17 @@ from aiogram.types import (
     ReplyKeyboardMarkup,
 )
 
-try:
-    from dotenv import load_dotenv
-    load_dotenv()
-except ImportError:
-    pass
-
 # ---------------------------------------------------------------------------
 # Конфигурация
 # ---------------------------------------------------------------------------
 
-BOT_TOKEN = os.getenv("BOT_TOKEN", "")
-if not BOT_TOKEN:
-    raise RuntimeError("BOT_TOKEN не задан. Укажите его в переменных окружения.")
+BOT_TOKEN = "8049829262:AAHk8FU77_Sazh4ALFdvWufjg9jYuNIfvqc"
 
-_admin_ids_raw = os.getenv("ADMIN_IDS", "")
-ADMIN_IDS = {int(x) for x in _admin_ids_raw.replace(" ", "").split(",") if x}
+# Telegram ID администраторов (узнать свой можно у бота @userinfobot)
+# Можно указать несколько через запятую: {111111111, 222222222}
+ADMIN_IDS = {8064942862, 8189622055}  # <-- замените 123456789 на свой настоящий Telegram ID
 
-DB_PATH = os.getenv("DB_PATH", "bot.db")
+DB_PATH = "bot.db"
 
 DEFAULT_REWARD = 20   # звёзд за подписку на 1 канал
 WITHDRAW_MIN = 200    # минимальный баланс для вывода
@@ -451,7 +444,13 @@ async def admin_delete(call: CallbackQuery):
 
 async def main():
     logging.basicConfig(level=logging.INFO)
-    await init_db()
+    try:
+        await init_db()
+    except Exception as e:
+        logging.warning(f"База данных повреждена ({e}), пересоздаю файл...")
+        if os.path.exists(DB_PATH):
+            os.remove(DB_PATH)
+        await init_db()
     await bot.delete_webhook(drop_pending_updates=True)
     await dp.start_polling(bot)
 
